@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Tchboru-Cyber Real Chat</title>
+    <style>
+        body { font-family: sans-serif; background: #1a1a1a; color: #00ff00; display: flex; flex-direction: column; height: 100vh; margin: 0; }
+        #messages { flex: 1; overflow-y: auto; padding: 20px; border-bottom: 2px solid #00ff00; }
+        .msg { background: #333; padding: 10px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #00ff00; color: white; }
+        .input-area { padding: 20px; background: #222; display: flex; gap: 10px; }
+        input { flex: 1; padding: 15px; border: 1px solid #00ff00; background: #000; color: #00ff00; border-radius: 5px; outline: none; }
+        button { padding: 10px 20px; background: #00ff00; color: black; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #00cc00; }
+    </style>
+</head>
+<body>
+
+    <h2 style="text-align: center;">TCHBORU-CYBER CHAT</h2>
+    <div id="messages"></div>
+    <div class="input-area">
+        <input type="text" id="content" placeholder="メッセージを入力してEnter!">
+        <button id="send">送信</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // ここが修正後の設定です！
+        const firebaseConfig = {
+            apiKey: "AIzaSyBYlbL9gTxG2xA8W2ZOVnWEsrjXSlr_FrE",
+            authDomain: "kaiwatu-ru.firebaseapp.com",
+            databaseURL: "https://kaiwatu-ru-default-rtdb.firebaseio.com/",
+            projectId: "kaiwatu-ru",
+            storageBucket: "kaiwatu-ru.firebasestorage.app",
+            messagingSenderId: "682786467622",
+            appId: "1:682786467622:web:277b8b5a7b0a524a299be7",
+            measurementId: "G-X073J4Q2S4"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const dbRef = ref(db, "chat");
+
+        const sendMsg = () => {
+            const msgInput = document.getElementById("content");
+            if(msgInput.value !== "") {
+                push(dbRef, { text: msgInput.value, time: Date.now() });
+                msgInput.value = "";
+            }
+        };
+
+        document.getElementById("send").addEventListener("click", sendMsg);
+        document.getElementById("content").addEventListener("keypress", (e) => {
+            if (e.key === 'Enter') sendMsg();
+        });
+
+        onChildAdded(dbRef, (data) => {
+            const v = data.val();
+            const div = document.createElement("div");
+            div.className = "msg";
+            div.innerText = v.text;
+            document.getElementById("messages").appendChild(div);
+            const box = document.getElementById("messages");
+            box.scrollTop = box.scrollHeight;
+        });
+    </script>
+</body>
+</html>
